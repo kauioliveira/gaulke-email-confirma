@@ -11,9 +11,27 @@ const { sessao, eSupervisor, eAdmin } = usePapel()
 const { data, refresh } = await useFetch<RespostaLote>(api(`/api/admin/batches/${id}`))
 useHead({ title: () => `${data.value?.lote.nome || 'Lote'} — Gaulke Comunica` })
 
+/*
+ * Lista paginada e com busca. Antes ela trazia so os 50 primeiros (por id) e
+ * quem estava depois disso aparecia no log como "enviado" mas sumia da lista.
+ */
+const POR_PAGINA_DEST = 50
+const paginaDest = ref(1)
+const termoDest = ref('')
+const buscaDest = ref('')
+let atrasoBuscaDest: ReturnType<typeof setTimeout> | undefined
+watch(termoDest, v => {
+  clearTimeout(atrasoBuscaDest)
+  atrasoBuscaDest = setTimeout(() => {
+    buscaDest.value = v.trim()
+    paginaDest.value = 1
+  }, 300)
+})
 const { data: destinatarios, refresh: refreshDest } = await useFetch<RespostaDestinatarios>(
   api(`/api/admin/batches/${id}/destinatarios`),
-  { query: { porPagina: 50 } }
+  {
+    query: computed(() => ({ porPagina: POR_PAGINA_DEST, pagina: paginaDest.value, busca: buscaDest.value || undefined }))
+  }
 )
 
 /* ---------- Log: histórico gravado + ao vivo via SSE ---------- */
@@ -287,8 +305,13 @@ const visiveisReenviaveis = computed(() => (destinatarios.value?.destinatarios ?
 const todosMarcados = computed(
   () => visiveisReenviaveis.value.length > 0 && visiveisReenviaveis.value.every(d => selecionados.value.includes(d.id))
 )
+// Com paginacao, "todos" e "todos desta pagina": marcar/desmarcar aqui nao
+// mexe no que ja foi selecionado em outras paginas.
 function marcarTodos(v: boolean) {
-  selecionados.value = v ? visiveisReenviaveis.value.map(d => d.id) : []
+  const visiveis = visiveisReenviaveis.value.map(d => d.id)
+  selecionados.value = v
+    ? [...new Set([...selecionados.value, ...visiveis])]
+    : selecionados.value.filter(x => !visiveis.includes(x))
 }
 function marcar(idDest: number, v: boolean) {
   selecionados.value = v ? [...selecionados.value, idDest] : selecionados.value.filter(x => x !== idDest)
@@ -596,8 +619,19 @@ const CORES_LOG: Record<string, string> = {
       <UCard>
         <template #header>
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="font-semibold">Destinatários</h2>
+            <h2 class="font-semibold">
+              Destinatários
+              <span class="ml-1 text-sm font-normal text-muted">({{ destinatarios?.total ?? 0 }})</span>
+            </h2>
             <div class="flex items-center gap-2">
+              <UInput
+                v-model="termoDest"
+                icon="i-lucide-search"
+                size="xs"
+                placeholder="Buscar e-mail, nome ou código"
+                class="w-56"
+                aria-label="Buscar destinatário"
+              />
               <UButton
                 v-if="selecionados.length && !naLixeira"
                 :label="`Reenviar selecionados (${selecionados.length})`"
@@ -694,10 +728,19 @@ const CORES_LOG: Record<string, string> = {
               </tr>
             </tbody>
           </table>
-          <p v-if="(destinatarios?.total || 0) > (destinatarios?.destinatarios.length || 0)" class="px-2 py-3 text-center text-xs text-muted">
-            Mostrando {{ destinatarios?.destinatarios.length }} de {{ destinatarios?.total }} —
-            <NuxtLink :to="`/admin/relatorio?batchId=${id}`" class="text-primary">ver todos no relatório</NuxtLink>
+          <p v-if="!destinatarios?.destinatarios.length" class="py-8 text-center text-sm text-muted">
+            {{ buscaDest ? 'Nenhum destinatário encontrado para a busca.' : 'Nenhum destinatário.' }}
           </p>
+        </div>
+        <div
+          v-if="(destinatarios?.total || 0) > POR_PAGINA_DEST"
+          class="flex flex-wrap items-center justify-between gap-2 border-t border-default pt-3 text-xs text-muted"
+        >
+          <span>
+            {{ (paginaDest - 1) * POR_PAGINA_DEST + 1 }}–{{ (paginaDest - 1) * POR_PAGINA_DEST + (destinatarios?.destinatarios.length || 0) }}
+            de {{ destinatarios?.total }}
+          </span>
+          <UPagination v-model:page="paginaDest" :total="destinatarios?.total || 0" :items-per-page="POR_PAGINA_DEST" size="xs" />
         </div>
       </UCard>
     </div>
