@@ -20,7 +20,7 @@ services:
     # `127.0.0.1` do host nao existe para ele, e as redes bridge sao isoladas
     # entre si — nem por IP nem por nome ele chegava aqui. E o mesmo desenho dos
     # outros sistemas da casa (jornal, apuracao, contrato), que publicam em
-    # 0.0.0.0 e sao consultados pelo NPM como 192.168.0.204:<porta>.
+    # 0.0.0.0 e sao consultados pelo NPM como 192.168.0.230:<porta>.
     #
     # A porta fica visivel na rede interna. Quem fecha isso e o firewall do
     # servidor, nao o bind — e o proprio app exige senha ou sessao do painel.

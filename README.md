@@ -15,13 +15,13 @@ Cada destinatário recebe um **link único** (`/c/<uuid>`) e um **código legív
 ele fica em área privada e só é entregue pela página com token — é assim que o
 download consegue ser rastreado.
 
-| Sinal | Como é captado | Confiabilidade |
-|---|---|---|
-| **Enviado** | retorno do SMTP + `Message-ID` gravado | alta |
-| **Abertura** | pixel 1×1 em `/t/o/:token/pixel.png`, classificado | ⚠️ **estimativa** — veja abaixo |
-| **Acesso** | GET na landing `/c/:token` | alta |
-| **Leitura confirmada** | botão "Li e estou ciente" | **é esta a prova de leitura** |
-| **Download** | GET em `/api/c/:token/arquivo` | alta |
+| Sinal                  | Como é captado                                     | Confiabilidade                  |
+| ---------------------- | -------------------------------------------------- | ------------------------------- |
+| **Enviado**            | retorno do SMTP + `Message-ID` gravado             | alta                            |
+| **Abertura**           | pixel 1×1 em `/t/o/:token/pixel.png`, classificado | ⚠️ **estimativa** — veja abaixo |
+| **Acesso**             | GET na landing `/c/:token`                         | alta                            |
+| **Leitura confirmada** | botão "Li e estou ciente"                          | **é esta a prova de leitura**   |
+| **Download**           | GET em `/api/c/:token/arquivo`                     | alta                            |
 
 ### Por que abertura é estimativa
 
@@ -30,12 +30,12 @@ imagens sozinha. Contar os dois juntos produz um número que parece bom e não
 significa nada, então [`server/utils/abertura.ts`](server/utils/abertura.ts)
 classifica cada abertura em `maquina` ou `provavel-pessoa`:
 
-| Regra | Motivo |
-|---|---|
+| Regra                         | Motivo                                                                                                    |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------- |
 | user-agent de proxy conhecido | `GoogleImageProxy`, Yahoo, Proofpoint, Mimecast, Barracuda, previews da Microsoft, clientes automatizados |
-| IP no bloco `17.0.0.0/8` | Apple Mail Privacy Protection baixa **todas** as imagens na entrega, mesmo sem ninguém abrir |
-| menos de 30s após o envio | pré-carregamento do servidor de destino, não leitura |
-| sem user-agent | requisição não identificada |
+| IP no bloco `17.0.0.0/8`      | Apple Mail Privacy Protection baixa **todas** as imagens na entrega, mesmo sem ninguém abrir              |
+| menos de 30s após o envio     | pré-carregamento do servidor de destino, não leitura                                                      |
+| sem user-agent                | requisição não identificada                                                                               |
 
 A conclusão e a evidência (user-agent, IP, motivo) ficam no `meta` do evento,
 para poder ser auditada depois. O relatório separa **Prováveis leituras** de
@@ -66,12 +66,12 @@ minúsculas, então a deduplicação acontece por construção — duas origens
 trazendo a mesma pessoa resultam em **um** destinatário, e a tela avisa quantos
 já estavam lá.
 
-| Origem | Quando usar |
-|---|---|
-| **Importar arquivo** | CSV ou XLSX. A tela mostra o formato esperado e oferece um modelo para download (`/api/admin/modelo-lista`). Só a coluna de **e-mail** é obrigatória; o mapeamento é sugerido e pode ser corrigido. |
-| **Do banco** | Quem já recebeu algum envio. Cada pessoa aparece uma vez, com nome e empresa do envio mais recente. Filtra por lote e por comportamento — "não confirmaram a leitura" é o caso mais comum de retrabalho. |
-| **Digitar** | Colar ou digitar, um por linha. Aceita `email@x.com`, `Nome <email@x.com>`, `Nome; email@x.com; Empresa` e a variação com vírgula. Linhas com `#` são ignoradas. |
-| **Do sistema** | Pessoas cadastradas nas tabelas da empresa: **colaboradores** (`users`) e **clientes pessoa física** (`client`). Busca por nome, e-mail, setor, CPF/CNPJ ou código. |
+| Origem               | Quando usar                                                                                                                                                                                              |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Importar arquivo** | CSV ou XLSX. A tela mostra o formato esperado e oferece um modelo para download (`/api/admin/modelo-lista`). Só a coluna de **e-mail** é obrigatória; o mapeamento é sugerido e pode ser corrigido.      |
+| **Do banco**         | Quem já recebeu algum envio. Cada pessoa aparece uma vez, com nome e empresa do envio mais recente. Filtra por lote e por comportamento — "não confirmaram a leitura" é o caso mais comum de retrabalho. |
+| **Digitar**          | Colar ou digitar, um por linha. Aceita `email@x.com`, `Nome <email@x.com>`, `Nome; email@x.com; Empresa` e a variação com vírgula. Linhas com `#` são ignoradas.                                         |
+| **Do sistema**       | Pessoas cadastradas nas tabelas da empresa: **colaboradores** (`users`) e **clientes pessoa física** (`client`). Busca por nome, e-mail, setor, CPF/CNPJ ou código.                                      |
 
 A seleção feita em "Do banco" guarda o contato inteiro, não só o que está
 visível: trocar o filtro no meio da escolha não derruba ninguém da lista.
@@ -82,11 +82,11 @@ visível: trocar o filtro no meio da escolha não derruba ninguém da lista.
 tabelas de **outros sistemas** — por isso usa SQL puro e elas **não** entram em
 `server/db/schema.ts`: nenhuma ferramenta de migration pode chegar perto delas.
 
-| Fonte | Registros | Com e-mail |
-|---|---|---|
-| `users` (colaboradores) | 76 (46 ativos) | **46** — o e-mail é o `username` |
-| `client` (pessoa física) | 1.064 | **9** |
-| `company` (empresas) | 743 | **0 — a tabela não tem coluna de e-mail** |
+| Fonte                    | Registros      | Com e-mail                                |
+| ------------------------ | -------------- | ----------------------------------------- |
+| `users` (colaboradores)  | 76 (46 ativos) | **46** — o e-mail é o `username`          |
+| `client` (pessoa física) | 1.064          | **9**                                     |
+| `company` (empresas)     | 743            | **0 — a tabela não tem coluna de e-mail** |
 
 > **As empresas clientes não aparecem** porque não há para onde enviar: nem
 > `company`, nem `partner`, nem `internal_whatsapp_contacts` têm e-mail
@@ -98,18 +98,18 @@ situações em que disparar um comunicado seria, no mínimo, constrangedor.
 
 ## Telas
 
-| Rota | O que faz |
-|---|---|
-| `/admin/lotes` | lista com busca, filtro por status e período, ordenação, **arquivar** (um ou vários) e "Mostrar arquivados" |
-| `/admin/lotes/novo` | assistente: lista → anexo → e-mail → revisão, com **"Sai por" / "Respostas para"** e modal de confirmação |
-| `/admin/lotes/:id` | console de disparo **em tempo real** (SSE), pausar/retomar/reenviar falhas, **reenvio individual e em massa**, lixeira |
-| `/admin/templates` | editor de HTML com preview visual e envio de teste |
-| `/admin/relatorio` | tabela filtrável + exportação CSV |
-| `/admin/destinatario/:id` | ficha individual: **envios numerados** e a timeline completa (IP, user-agent) separada por envio |
-| `/admin/auditoria` | quem fez o quê (supervisor e admin) |
-| `/admin/lixeira` | lotes disparados que foram excluídos, com restaurar (admin) |
-| `/admin/configuracoes` | canais de saída, servidor SMTP padrão e acesso (admin) |
-| `/c/:token` | página do destinatário (pública, por token) |
+| Rota                      | O que faz                                                                                                              |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `/admin/lotes`            | lista com busca, filtro por status e período, ordenação, **arquivar** (um ou vários) e "Mostrar arquivados"            |
+| `/admin/lotes/novo`       | assistente: lista → anexo → e-mail → revisão, com **"Sai por" / "Respostas para"** e modal de confirmação              |
+| `/admin/lotes/:id`        | console de disparo **em tempo real** (SSE), pausar/retomar/reenviar falhas, **reenvio individual e em massa**, lixeira |
+| `/admin/templates`        | editor de HTML com preview visual e envio de teste                                                                     |
+| `/admin/relatorio`        | tabela filtrável + exportação CSV                                                                                      |
+| `/admin/destinatario/:id` | ficha individual: **envios numerados** e a timeline completa (IP, user-agent) separada por envio                       |
+| `/admin/auditoria`        | quem fez o quê (supervisor e admin)                                                                                    |
+| `/admin/lixeira`          | lotes disparados que foram excluídos, com restaurar (admin)                                                            |
+| `/admin/configuracoes`    | canais de saída, servidor SMTP padrão e acesso (admin)                                                                 |
+| `/c/:token`               | página do destinatário (pública, por token)                                                                            |
 
 ### Arquivar, lixeira e reenvio
 
@@ -132,15 +132,15 @@ situações em que disparar um comunicado seria, no mínimo, constrangedor.
 
 Todas as variáveis ficam no `.env` (veja `.env.example`):
 
-| Variável | Para que serve |
-|---|---|
-| `DATABASE_URL` | Postgres. **Compartilhado com outros sistemas** — veja a seção de banco |
-| `NUXT_SMTP_*` | servidor de e-mail da empresa |
-| `URL_ACESSO` | **base pública de todos os links**: botão, pixel e logo |
-| `ADMIN_PASSWORD` | senha da área `/admin` — **reserva**, usada só quando não há sessão do painel |
-| `SESSION_SECRET` | segredo do cookie de sessão (trocar derruba as sessões) |
-| `SMTP_CRYPTO_KEY` | cifra as senhas das contas de envio — sem ela não há cadastro de contas |
-| `STORAGE_DIR` | diretório privado dos PDFs (fora de `public/`, de propósito) |
+| Variável          | Para que serve                                                                |
+| ----------------- | ----------------------------------------------------------------------------- |
+| `DATABASE_URL`    | Postgres. **Compartilhado com outros sistemas** — veja a seção de banco       |
+| `NUXT_SMTP_*`     | servidor de e-mail da empresa                                                 |
+| `URL_ACESSO`      | **base pública de todos os links**: botão, pixel e logo                       |
+| `ADMIN_PASSWORD`  | senha da área `/admin` — **reserva**, usada só quando não há sessão do painel |
+| `SESSION_SECRET`  | segredo do cookie de sessão (trocar derruba as sessões)                       |
+| `SMTP_CRYPTO_KEY` | cifra as senhas das contas de envio — sem ela não há cadastro de contas       |
+| `STORAGE_DIR`     | diretório privado dos PDFs (fora de `public/`, de propósito)                  |
 
 ## Publicação
 
@@ -163,11 +163,11 @@ tráfego para ele.
 
 São três portas diferentes e vale não confundi-las:
 
-| Onde | Porta | Definida em |
-|---|---|---|
-| `npm run dev`, nesta máquina | **2005** | `PORT`, no `.env` |
-| No host de homologação/produção | **8551** | `HOMOLOG_PORT` / `PRODUCTION_PORT`, em [`shell/deploy.conf`](shell/deploy.conf) |
-| Dentro do container | 3000, fixa | `ENV PORT` do `Dockerfile` — não mexer |
+| Onde                            | Porta      | Definida em                                                                     |
+| ------------------------------- | ---------- | ------------------------------------------------------------------------------- |
+| `npm run dev`, nesta máquina    | **2005**   | `PORT`, no `.env`                                                               |
+| No host de homologação/produção | **8551**   | `HOMOLOG_PORT` / `PRODUCTION_PORT`, em [`shell/deploy.conf`](shell/deploy.conf) |
+| Dentro do container             | 3000, fixa | `ENV PORT` do `Dockerfile` — não mexer                                          |
 
 É a do meio que o vhost do Nginx consulta.
 
@@ -176,18 +176,18 @@ São três portas diferentes e vale não confundi-las:
 O NPM roda **em container**, numa rede Docker própria (`proxy-gaulke_default`).
 Isso decide como o app precisa publicar a porta:
 
-| Para o NPM, `127.0.0.1` é… | …ele mesmo, não o servidor |
-|---|---|
-| Redes bridge diferentes | isoladas: nem por IP (`172.30.0.2`) nem por nome |
+| Para o NPM, `127.0.0.1` é… | …ele mesmo, não o servidor                       |
+| -------------------------- | ------------------------------------------------ |
+| Redes bridge diferentes    | isoladas: nem por IP (`172.30.0.2`) nem por nome |
 
 Por isso o app publica em **todas as interfaces**, e não só no loopback — é o
 mesmo desenho dos outros sistemas da casa. No NPM, o destino é o **IP do
 servidor com a porta publicada**, nunca a porta interna:
 
-| Campo do NPM | Valor |
-|---|---|
-| Forward Hostname / IP | `192.168.0.204` |
-| Forward Port | o `PRODUCTION_PORT` de [`shell/deploy.conf`](shell/deploy.conf) |
+| Campo do NPM          | Valor                                                           |
+| --------------------- | --------------------------------------------------------------- |
+| Forward Hostname / IP | `192.168.0.230`                                                 |
+| Forward Port          | o `PRODUCTION_PORT` de [`shell/deploy.conf`](shell/deploy.conf) |
 
 > **A porta interna do container é 3000**, e ela não vai no NPM. Em sistemas
 > PHP/nginx a interna é 80; aqui é um processo Node. O que o NPM consulta é
@@ -247,7 +247,7 @@ bash shell/build-image-production.sh
 ```
 
 Menu com **1) Homologação** (`root@192.168.0.10:/homologa/…`) e
-**2) Produção** (`gaulke@192.168.0.204:/home/gaulke/gaulke-email-confirma-main`).
+**2) Produção** (`gaulke_tech@192.168.0.230:/home/gaulke/gaulke-email-confirma-main`).
 O script builda, empacota `.tar` + `docker-compose.yml` + `exec.sh` +
 `.env.production`, envia e oferece rodar `bash exec.sh up` no servidor.
 
@@ -262,12 +262,12 @@ E avisa se o `ADMIN_PASSWORD` de produção for igual ao de desenvolvimento.
 
 No servidor, `shell/exec.sh` aceita:
 
-| Comando | O que faz |
-|---|---|
-| `bash exec.sh up` | `docker load`, **aplica as migrations** e sobe com `--force-recreate` |
-| `bash exec.sh stop` | derruba os contêineres |
-| `bash exec.sh migrate` | só as migrations, sem mexer no que está no ar |
-| `bash exec.sh logs` | acompanha o log |
+| Comando                | O que faz                                                             |
+| ---------------------- | --------------------------------------------------------------------- |
+| `bash exec.sh up`      | `docker load`, **aplica as migrations** e sobe com `--force-recreate` |
+| `bash exec.sh stop`    | derruba os contêineres                                                |
+| `bash exec.sh migrate` | só as migrations, sem mexer no que está no ar                         |
+| `bash exec.sh logs`    | acompanha o log                                                       |
 
 As migrations rodam num contêiner descartável **antes** do `up`: subir com as
 tabelas faltando deixaria a aplicação no ar quebrada, e o erro só apareceria
@@ -428,12 +428,12 @@ A chave fica em `SMTP_CRYPTO_KEY`, no `.env`:
 openssl rand -hex 32
 ```
 
-| Situação | Consequência |
-|---|---|
-| Chave ausente | não dá para cadastrar conta; os envios seguem pelo SMTP do `.env` |
-| Chave perdida | as senhas gravadas viram ilegíveis — basta recadastrar as contas |
-| Chave trocada | idem: o que já estava gravado deixa de abrir |
-| Mesmo banco, chaves diferentes | um ambiente não lê o que o outro gravou |
+| Situação                       | Consequência                                                      |
+| ------------------------------ | ----------------------------------------------------------------- |
+| Chave ausente                  | não dá para cadastrar conta; os envios seguem pelo SMTP do `.env` |
+| Chave perdida                  | as senhas gravadas viram ilegíveis — basta recadastrar as contas  |
+| Chave trocada                  | idem: o que já estava gravado deixa de abrir                      |
+| Mesmo banco, chaves diferentes | um ambiente não lê o que o outro gravou                           |
 
 Não há queda para `SESSION_SECRET` de propósito: rotacionar o segredo de sessão
 é rotina, e derrubaria todas as contas de e-mail junto — sem que o motivo
@@ -520,7 +520,7 @@ tirando foto pelo celular — ou marca "Não possuo" com uma justificativa.
   vêm prontos) com itens obrigatórios/opcionais, formatos aceitos, quantidade e arquivo
   modelo para o cliente preencher. Qualquer um cria; modelo já usado só é arquivado por
   supervisor/admin.
-- **Análise**: aprovar, recusar com motivo (o botão *Avisar o cliente* manda um e-mail só
+- **Análise**: aprovar, recusar com motivo (o botão _Avisar o cliente_ manda um e-mail só
   com tudo o que foi recusado) ou aceitar o "não possuo". Com todo obrigatório resolvido
   a solicitação conclui sozinha e o cliente recebe o "recebemos tudo".
 - **Arquivos** no volume `documentos`, por cliente:
@@ -554,6 +554,7 @@ de descompactar (proteção contra ZIP-bomba). A tela sobe em pacotes de até
 **Casamento arquivo ↔ destinatário**
 ([`shared/utils/casamento.ts`](shared/utils/casamento.ts)), pelo **nome do
 arquivo**:
+
 1. o **CPF/CNPJ**, com ou sem pontuação (`DAS_12.345.678-0001-90.pdf`);
 2. o **e-mail** do destinatário;
 3. o **nome ou a empresa idêntico**. Só idêntico, e só se não for ambíguo.
@@ -581,14 +582,14 @@ como lido, movido ou apagado. Quem usa a caixa no Outlook não percebe
 diferença. Na primeira leitura olha os últimos 30 dias; depois, só o que
 chegou após o último UID.
 
-| Chega na caixa | Vira |
-|---|---|
-| Devolução definitiva (5.x.x, "erro permanente") | destinatário **devolvido**, evento e **lista de supressão** |
-| Atraso de entrega (4.x.x, "entrega adiada") | evento |
-| Recibo de leitura (MDN) | evento e "recibo de leitura" na ficha |
-| Resposta automática (férias) | evento, **sem** chamado |
-| Aviso do servidor (postmaster) | só aparece na Caixa |
-| Resposta do cliente | evento com o trecho escrito (sem a citação) e **chamado no painel** |
+| Chega na caixa                                  | Vira                                                                |
+| ----------------------------------------------- | ------------------------------------------------------------------- |
+| Devolução definitiva (5.x.x, "erro permanente") | destinatário **devolvido**, evento e **lista de supressão**         |
+| Atraso de entrega (4.x.x, "entrega adiada")     | evento                                                              |
+| Recibo de leitura (MDN)                         | evento e "recibo de leitura" na ficha                               |
+| Resposta automática (férias)                    | evento, **sem** chamado                                             |
+| Aviso do servidor (postmaster)                  | só aparece na Caixa                                                 |
+| Resposta do cliente                             | evento com o trecho escrito (sem a citação) e **chamado no painel** |
 
 O servidor da empresa é o **S4 (qmail)**, que escreve as devoluções em
 português com o cabeçalho original colado no corpo. O classificador
@@ -606,6 +607,7 @@ compartilhada com produção e com o painel, então muita coisa ali é legitimam
 
 **Chamados no painel** (com "Abrir chamados no painel" no canal, ajustável por
 lote), sempre em nome de **quem criou o lote**:
+
 - **resposta do cliente**: um chamado por ocorrência. Se o mesmo cliente
   responder de novo com o chamado aberto, vira comentário;
 - **sem confirmação em N dias** (N no canal): um chamado por lote, com quem
@@ -658,11 +660,11 @@ sozinho — e o hash SHA-256 dele fica em `public.user_session`, no **mesmo
 banco** que este app usa. Então basta calcular o hash e procurar a linha viva
 ([`server/utils/sessao-painel.ts`](server/utils/sessao-painel.ts)).
 
-| Situação | O que acontece |
-|---|---|
-| Sessão do painel, qualquer usuário ativo | entra sem senha, com o papel dele, e tudo fica auditado |
-| Sessão expirada ou inválida | mensagem específica, com o botão para abrir o painel |
-| Sem cookie (ex.: acesso por IP) | **acesso de emergência** pela senha do `.env`, se ligado |
+| Situação                                 | O que acontece                                           |
+| ---------------------------------------- | -------------------------------------------------------- |
+| Sessão do painel, qualquer usuário ativo | entra sem senha, com o papel dele, e tudo fica auditado  |
+| Sessão expirada ou inválida              | mensagem específica, com o botão para abrir o painel     |
+| Sem cookie (ex.: acesso por IP)          | **acesso de emergência** pela senha do `.env`, se ligado |
 
 **Senha local = emergência.** Ela opera como administrador, sem identificar a
 pessoa, e aparece na auditoria como "Acesso por senha local". O admin liga e
@@ -670,15 +672,15 @@ desliga em **Configurações → Acesso** (`sys_mail_config.senha_local_habilita
 Desligar derruba também quem já está dentro por ela. Quem entrou pela senha não
 pode desligá-la, para não trancar o sistema com o painel fora do ar.
 
-| Ação | Usuário | Supervisor | Admin |
-|---|:-:|:-:|:-:|
-| Criar, disparar, pausar, agendar lote | ✅ | ✅ | ✅ |
-| Excluir lote nunca disparado | o autor | ✅ | ✅ |
-| Excluir lote já disparado | ❌ | ✅ | ✅ |
-| Criar e editar template | ✅ | ✅ | ✅ |
-| Excluir template já usado em envio | ❌ | ✅ | ✅ |
-| Ver auditoria | ❌ | ✅ | ✅ |
-| Canais de saída (contas SMTP) e Configurações | ❌ | ❌ | ✅ |
+| Ação                                          | Usuário | Supervisor | Admin |
+| --------------------------------------------- | :-----: | :--------: | :---: |
+| Criar, disparar, pausar, agendar lote         |   ✅    |     ✅     |  ✅   |
+| Excluir lote nunca disparado                  | o autor |     ✅     |  ✅   |
+| Excluir lote já disparado                     |   ❌    |     ✅     |  ✅   |
+| Criar e editar template                       |   ✅    |     ✅     |  ✅   |
+| Excluir template já usado em envio            |   ❌    |     ✅     |  ✅   |
+| Ver auditoria                                 |   ❌    |     ✅     |  ✅   |
+| Canais de saída (contas SMTP) e Configurações |   ❌    |     ❌     |  ✅   |
 
 As regras são conferidas **no servidor** (`exigirPapel`, em
 [`server/utils/permissoes.ts`](server/utils/permissoes.ts)). A tela só esconde o
@@ -806,14 +808,14 @@ trilha de auditoria — sem freio, um loop na URL do pixel infla a evidência.
 [`server/middleware/rate-limit.ts`](server/middleware/rate-limit.ts) concentra
 a política:
 
-| Rota | Limite | Chave |
-|---|---|---|
-| landing `/api/c/:token` | 60/min | IP + token |
-| confirmar | 10/min | IP + token |
-| arquivo | 20/min | IP + token |
-| pixel | 60/min | IP + token |
-| qualquer rota pública | 200/min | IP |
-| login | 5 **falhas** / 10 min | IP |
+| Rota                    | Limite                | Chave      |
+| ----------------------- | --------------------- | ---------- |
+| landing `/api/c/:token` | 60/min                | IP + token |
+| confirmar               | 10/min                | IP + token |
+| arquivo                 | 20/min                | IP + token |
+| pixel                   | 60/min                | IP + token |
+| qualquer rota pública   | 200/min               | IP         |
+| login                   | 5 **falhas** / 10 min | IP         |
 
 Duas decisões que valem registro:
 
@@ -833,8 +835,8 @@ força bruta, não cobrar quota. Ajustáveis por `RATE_LIMIT_*`.
 **Mais → Listas.** Uma lista ("Clientes do Simples", "DP - folha") é montada uma
 vez — colando da planilha, digitando ou importando CSV/XLSX — e usada:
 
-- no **novo envio**, passo 1, origem **"Lista salva"** (ou o botão *Usar num
-  envio* na tela da lista, que abre `/admin/lotes/novo?lista=ID`);
+- no **novo envio**, passo 1, origem **"Lista salva"** (ou o botão _Usar num
+  envio_ na tela da lista, que abre `/admin/lotes/novo?lista=ID`);
 - na **nova solicitação**, botão **Lista salva** no passo "Para quem".
 
 O caminho inverso também existe: no passo 1 do novo envio, **Salvar como lista**
@@ -870,20 +872,20 @@ têm o atalho **Linha do tempo**.
 
 ## Webhooks (n8n)
 
-**Configurações → Webhooks** (só admin). Cada webhook é uma URL (o nó *Webhook*
+**Configurações → Webhooks** (só admin). Cada webhook é uma URL (o nó _Webhook_
 do n8n, método POST) e a lista de eventos que ele ouve:
 
-| Evento | Quando |
-|---|---|
-| `lote.concluido` | o lote terminou o disparo (não repete em reenvio/lembrete) |
-| `comunicado.confirmado` | o destinatário confirmou o recebimento |
-| `comunicado.respondido` | o destinatário respondeu o e-mail (monitor da caixa) |
-| `comunicado.devolvido` | devolução definitiva (endereço inexistente) |
-| `solicitacao.entregue` | o cliente entregou os documentos obrigatórios |
-| `solicitacao.concluida` | solicitação concluída (automática ou manual) |
-| `solicitacao.respondida` | o cliente respondeu o e-mail do pedido |
-| `assinatura.assinada` / `.recusada` | um signatário assinou / recusou |
-| `assinatura.concluida` | todos assinaram (traz SHA-256, pasta e link de validação) |
+| Evento                              | Quando                                                     |
+| ----------------------------------- | ---------------------------------------------------------- |
+| `lote.concluido`                    | o lote terminou o disparo (não repete em reenvio/lembrete) |
+| `comunicado.confirmado`             | o destinatário confirmou o recebimento                     |
+| `comunicado.respondido`             | o destinatário respondeu o e-mail (monitor da caixa)       |
+| `comunicado.devolvido`              | devolução definitiva (endereço inexistente)                |
+| `solicitacao.entregue`              | o cliente entregou os documentos obrigatórios              |
+| `solicitacao.concluida`             | solicitação concluída (automática ou manual)               |
+| `solicitacao.respondida`            | o cliente respondeu o e-mail do pedido                     |
+| `assinatura.assinada` / `.recusada` | um signatário assinou / recusou                            |
+| `assinatura.concluida`              | todos assinaram (traz SHA-256, pasta e link de validação)  |
 
 O corpo é JSON: `{ id, evento, ocorridoEm, origem, link, dados }`. O `id` é o
 mesmo em todas as tentativas da mesma entrega (use para descartar repetidas).
@@ -894,14 +896,14 @@ mesmo em todas as tentativas da mesma entrega (use para descartar repetidas).
 X-Gaulke-Assinatura: sha256=HMAC_SHA256(segredo, X-Gaulke-Timestamp + "." + corpo)
 ```
 
-O segredo (`whsec_…`) é mostrado **uma vez**, na criação (ou em *Gerar novo
-segredo*), e fica cifrado no banco com a `SMTP_CRYPTO_KEY`. No n8n, um nó
-*Crypto* (HMAC SHA256) confere a assinatura antes de seguir.
+O segredo (`whsec_…`) é mostrado **uma vez**, na criação (ou em _Gerar novo
+segredo_), e fica cifrado no banco com a `SMTP_CRYPTO_KEY`. No n8n, um nó
+_Crypto_ (HMAC SHA256) confere a assinatura antes de seguir.
 
 **Entrega.** Os eventos entram numa fila no banco e o agendador entrega a cada
 30 s. Falhou (sem resposta em 10 s ou HTTP fora de 2xx): tenta de novo em 1 min,
 5 min, 15 min, 1 h, 3 h e 6 h, e desiste. A tela mostra o último erro, as
-entregas recentes, e reenvia a que desistiu. *Testar* manda um evento `teste`
+entregas recentes, e reenvia a que desistiu. _Testar_ manda um evento `teste`
 na hora. O payload leva nomes, e-mails e links — nunca o arquivo nem segredos.
 
 ## Retenção de dados (LGPD)
@@ -910,16 +912,16 @@ na hora. O payload leva nomes, e-mails e links — nunca o arquivo nem segredos.
 das 2h, uma vez por dia, com trava para rodar numa instância só) apaga **de
 vez** o que passou do prazo:
 
-| O quê | Prazo padrão | Conta a partir de |
-|---|---|---|
-| Comunicados: lote, destinatários, eventos, envios, mensagens da caixa ligadas e o anexo (se nenhum outro lote usa) | 24 meses | última atividade do lote |
-| Solicitações: registros e a pasta com os arquivos do cliente | 24 meses | última atividade |
-| Documentos **assinados por todos** (PDFs e histórico) | 10 anos | conclusão |
-| Documentos para assinar recusados, cancelados ou abandonados | 24 meses (o dos comunicados) | última atividade |
-| Lote na **lixeira** | 90 dias | exclusão |
-| Mensagens da caixa sem vínculo | 24 meses | leitura |
-| Anexos que nenhum lote usa · PDFs temporários de assinatura e sobras da quarentena | 24 meses · 1 dia | arquivo |
-| Entregas de webhook encerradas | 90 dias | criação |
+| O quê                                                                                                              | Prazo padrão                 | Conta a partir de        |
+| ------------------------------------------------------------------------------------------------------------------ | ---------------------------- | ------------------------ |
+| Comunicados: lote, destinatários, eventos, envios, mensagens da caixa ligadas e o anexo (se nenhum outro lote usa) | 24 meses                     | última atividade do lote |
+| Solicitações: registros e a pasta com os arquivos do cliente                                                       | 24 meses                     | última atividade         |
+| Documentos **assinados por todos** (PDFs e histórico)                                                              | 10 anos                      | conclusão                |
+| Documentos para assinar recusados, cancelados ou abandonados                                                       | 24 meses (o dos comunicados) | última atividade         |
+| Lote na **lixeira**                                                                                                | 90 dias                      | exclusão                 |
+| Mensagens da caixa sem vínculo                                                                                     | 24 meses                     | leitura                  |
+| Anexos que nenhum lote usa · PDFs temporários de assinatura e sobras da quarentena                                 | 24 meses · 1 dia             | arquivo                  |
+| Entregas de webhook encerradas                                                                                     | 90 dias                      | criação                  |
 
 A **auditoria fica** (é a prestação de contas da equipe); depois dos 24 meses só
 o IP e o navegador de quem agiu são apagados. Endereços na supressão ficam, para

@@ -10,7 +10,7 @@
     },
     "supabaseProd": {
       "type": "http",
-      "url": "http://192.168.0.204:8001/mcp?features=docs%2Cdatabase%2Cdebugging%2Cdevelopment"
+      "url": "http://192.168.0.230:8001/mcp?features=docs%2Cdatabase%2Cdebugging%2Cdevelopment"
     },
     "supabaseDesenvolvimento": {
       "type": "http",
