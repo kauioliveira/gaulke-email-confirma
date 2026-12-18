@@ -1,6 +1,6 @@
 import type { ParsedMail } from 'mailparser'
-import { and, eq, inArray, sql } from 'drizzle-orm'
-import { useDb, inbound, envios, recipients, batches, type Account, type Batch, type Recipient } from '../../db'
+import { and, eq, inArray, or, sql } from 'drizzle-orm'
+import { useDb, inbound, envios, recipients, batches, accounts, type Account, type Batch, type Recipient } from '../../db'
 import { classificar, pistasDeModulos, type ResultadoClassificacao } from './classificar'
 import { correlacionarModulo, aplicarEfeitoModulo } from './modulos'
 import { emitirWebhook } from '../webhooks'
@@ -9,6 +9,7 @@ import { useBatchBus } from '../sse'
 import { suprimir } from '../supressao'
 import { enfileirarResposta } from '../painel-tickets'
 import { guardarMensagem } from './guardar'
+import { chaveDaCaixa } from './mesma-caixa'
 
 /**
  * O que fazer com cada mensagem lida da caixa: classificar, ligar ao envio e
@@ -83,12 +84,22 @@ export async function processarMensagem(
   // nao e de lote: pode ser resposta/devolucao de solicitacao ou assinatura
   const vm = v ? null : await correlacionarModulo(r, pistasDeModulos(m, r.pistas.messageIds), de)
 
-  // mesma mensagem ja processada (reprocessamento apos troca de UIDVALIDITY)
+  // mesma mensagem ja processada: reprocessamento apos troca de UIDVALIDITY,
+  // ou OUTRA conta que le a mesma caixa (dois canais em notifica@ duplicavam
+  // tudo: dois comentarios iguais no chamado do cliente)
   if (m.messageId) {
+    const caixa = chaveDaCaixa(conta)
     const [ja] = await db
       .select({ id: inbound.id })
       .from(inbound)
-      .where(and(eq(inbound.contaId, conta.id), eq(inbound.messageId, m.messageId)))
+      .leftJoin(accounts, eq(accounts.id, inbound.contaId))
+      .where(and(
+        eq(inbound.messageId, m.messageId),
+        or(
+          eq(inbound.contaId, conta.id),
+          sql`lower(trim(${accounts.usuario})) || '@' || lower(trim(coalesce(nullif(${accounts.imapHost}, ''), ${accounts.host}))) = ${caixa}`
+        )
+      ))
       .limit(1)
     if (ja) return { novo: false, classificacao: r.classificacao, vinculado: !!(v || vm) }
   }
